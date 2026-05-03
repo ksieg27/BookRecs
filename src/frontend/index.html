@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BookRecs — Intelligent Book Recommendations</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <header role="banner">
+    <div>
+      <h1><span aria-hidden="true">📚 </span>BookRecs</h1>
+      <p>Intelligent book recommendations</p>
+    </div>
+    <div id="user-badge" aria-live="polite" aria-atomic="true" hidden>
+      <span aria-hidden="true">👤 </span>
+      <span class="sr-only">Signed in as user </span>
+      <span id="user-id-display"></span>
+    </div>
+  </header>
+
+  <main id="main-content">
+
+    <nav aria-label="Onboarding progress" class="step-indicator">
+      <ol role="list">
+        <li>
+          <span class="step-dot" id="dot-1" aria-current="step">
+            <span class="step-num" aria-hidden="true">1</span>
+            <span class="sr-only">Step 1 of 3: Genres and reading style — current step</span>
+          </span>
+        </li>
+        <li>
+          <span class="step-dot" id="dot-2">
+            <span class="step-num" aria-hidden="true">2</span>
+            <span class="sr-only">Step 2 of 3: Themes and seed ratings</span>
+          </span>
+        </li>
+        <li>
+          <span class="step-dot" id="dot-3">
+            <span class="step-num" aria-hidden="true">3</span>
+            <span class="sr-only">Step 3 of 3: Search and recommendations</span>
+          </span>
+        </li>
+      </ol>
+    </nav>
+
+    <div
+      id="error-banner"
+      role="alert"
+      aria-live="assertive"
+      aria-atomic="true"
+      class="error-banner hidden"
+    ></div>
+
+    <section
+      id="step-1"
+      aria-labelledby="step1-heading"
+      aria-label="Step 1 of 3: Genres and reading style"
+    >
+      <div class="card">
+        <h2 id="step1-heading">What genres do you enjoy?</h2>
+        <p id="genre-hint" class="field-hint">
+          Select all that apply. Use Enter or Space to toggle each option.
+        </p>
+        <div
+          class="pill-group"
+          id="genre-pills"
+          role="group"
+          aria-labelledby="step1-heading"
+          aria-describedby="genre-hint"
+        >
+          <span class="pill on"  role="checkbox" aria-checked="true"  tabindex="0" data-val="literary_fiction">Literary fiction</span>
+          <span class="pill"     role="checkbox" aria-checked="false" tabindex="0" data-val="thriller">Thriller / mystery</span>
+          <span class="pill on"  role="checkbox" aria-checked="true"  tabindex="0" data-val="science_fiction">Science fiction</span>
+          <span class="pill"     role="checkbox" aria-checked="false" tabindex="0" data-val="historical_fiction">Historical fiction</span>
+          <span class="pill"     role="checkbox" aria-checked="false" tabindex="0" data-val="fantasy">Fantasy</span>
+          <span class="pill"     role="checkbox" aria-checked="false" tabindex="0" data-val="nonfiction">Non-fiction</span>
+          <span class="pill on"  role="checkbox" aria-checked="true"  tabindex="0" data-val="horror">Horror</span>
+          <span class="pill"     role="checkbox" aria-checked="false" tabindex="0" data-val="romance">Romance</span>
+          <span class="pill"     role="checkbox" aria-checked="false" tabindex="0" data-val="biography">Biography</span>
+          <span class="pill"     role="checkbox" aria-checked="false" tabindex="0" data-val="poetry">Poetry</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 id="style-heading">Your reading style</h2>
+        <p class="field-hint">Adjust each slider to reflect your preferences.</p>
+
+        <div class="axis">
+          <label for="axis-plot" class="axis-label-row">
+            <span class="axis-left">Plot-driven</span>
+            <span class="axis-right">Character-driven</span>
+          </label>
+          <input
+            type="range" min="0" max="100" value="50"
+            id="axis-plot"
+            aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"
+            aria-label="Plot-driven to Character-driven preference"
+          >
+        </div>
+        <div class="axis">
+          <label for="axis-pace" class="axis-label-row">
+            <span class="axis-left">Fast-paced</span>
+            <span class="axis-right">Slow-burn</span>
+          </label>
+          <input
+            type="range" min="0" max="100" value="40"
+            id="axis-pace"
+            aria-valuemin="0" aria-valuemax="100" aria-valuenow="40"
+            aria-label="Fast-paced to Slow-burn preference"
+          >
+        </div>
+        <div class="axis">
+          <label for="axis-tone" class="axis-label-row">
+            <span class="axis-left">Dark / challenging</span>
+            <span class="axis-right">Uplifting / comforting</span>
+          </label>
+          <input
+            type="range" min="0" max="100" value="30"
+            id="axis-tone"
+            aria-valuemin="0" aria-valuemax="100" aria-valuenow="30"
+            aria-label="Dark and challenging to Uplifting and comforting preference"
+          >
+        </div>
+        <div class="axis">
+          <label for="axis-length" class="axis-label-row">
+            <span class="axis-left">Short reads</span>
+            <span class="axis-right">Long / epic</span>
+          </label>
+          <input
+            type="range" min="0" max="100" value="60"
+            id="axis-length"
+            aria-valuemin="0" aria-valuemax="100" aria-valuenow="60"
+            aria-label="Short reads to Long and epic preference"
+          >
+        </div>
+      </div>
+
+      <div class="step-nav" style="text-align:right">
+        <button class="btn btn-primary" onclick="goStep(2)">
+          Next: Themes and ratings
+          <span aria-hidden="true"> →</span>
+        </button>
+      </div>
+    </section>
+
+    <section
+      id="step-2"
+      aria-labelledby="step2-heading"
+      aria-label="Step 2 of 3: Themes and seed ratings"
+      hidden
+    >
+      <div class="card">
+        <h2 id="step2-heading">Themes and tropes you love</h2>
+        <p id="trope-hint" class="field-hint">
+          Select all that apply. Use Enter or Space to toggle each option.
+        </p>
+        <div
+          class="pill-group"
+          id="trope-pills"
+          role="group"
+          aria-labelledby="step2-heading"
+          aria-describedby="trope-hint"
+        >
+          <span class="pill on"  role="checkbox" aria-checked="true"  tabindex="0" data-val="unreliable_narrator">Unreliable narrator</span>
+          <span class="pill"     role="checkbox" aria-checked="false" tabindex="0" data-val="found_family">Found family</span>
+          <span class="pill on"  role="checkbox" aria-checked="true"  tabindex="0" data-val="dystopia">Dystopia</span>
+          <span class="pill"     role="checkbox" aria-checked="false" tabindex="0" data-val="redemption">Redemption arc</span>
+          <span class="pill"     role="checkbox" aria-checked="false" tabindex="0" data-val="multiple_timelines">Multiple timelines</span>
+          <span class="pill on"  role="checkbox" aria-checked="true"  tabindex="0" data-val="morally_grey">Morally grey protagonist</span>
+          <span class="pill"     role="checkbox" aria-checked="false" tabindex="0" data-val="slow_burn_romance">Slow-burn romance</span>
+          <span class="pill"     role="checkbox" aria-checked="false" tabindex="0" data-val="epistolary">Epistolary / documents</span>
+          <span class="pill"     role="checkbox" aria-checked="false" tabindex="0" data-val="political_intrigue">Political intrigue</span>
+          <span class="pill"     role="checkbox" aria-checked="false" tabindex="0" data-val="coming_of_age">Coming of age</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 id="seed-heading">Rate these books to calibrate your taste</h2>
+        <p id="seed-hint" class="field-hint">
+          For each book, choose one rating: Loved it, Mixed feelings, or Not for me.
+        </p>
+
+        <div id="seed-books" aria-describedby="seed-hint">
+
+          <fieldset class="seed-book" data-isbn="0375704027">
+            <legend class="seed-legend">
+              <div class="spine" aria-hidden="true" style="background:#2d2060;color:#c4b5fd">GG</div>
+              <div class="seed-info">
+                <span class="seed-title">Gone Girl</span>
+                <span class="seed-meta">Gillian Flynn · Thriller</span>
+              </div>
+            </legend>
+            <div class="rating-btns" role="radiogroup" aria-label="Rate Gone Girl by Gillian Flynn">
+              <button class="rating-btn" data-val="love" aria-pressed="false">
+                <span aria-hidden="true">❤️</span>
+                <span class="sr-only">Loved it</span>
+              </button>
+              <button class="rating-btn" data-val="mid" aria-pressed="false">
+                <span aria-hidden="true">😐</span>
+                <span class="sr-only">Mixed feelings</span>
+              </button>
+              <button class="rating-btn" data-val="hate" aria-pressed="false">
+                <span aria-hidden="true">👎</span>
+                <span class="sr-only">Not for me</span>
+              </button>
+            </div>
+          </fieldset>
+
+          <fieldset class="seed-book" data-isbn="0451524934">
+            <legend class="seed-legend">
+              <div class="spine" aria-hidden="true" style="background:#1a3a2a;color:#1d9e75">1984</div>
+              <div class="seed-info">
+                <span class="seed-title">Nineteen Eighty-Four</span>
+                <span class="seed-meta">George Orwell · Dystopia</span>
+              </div>
+            </legend>
+            <div class="rating-btns" role="radiogroup" aria-label="Rate Nineteen Eighty-Four by George Orwell">
+              <button class="rating-btn" data-val="love" aria-pressed="false">
+                <span aria-hidden="true">❤️</span>
+                <span class="sr-only">Loved it</span>
+              </button>
+              <button class="rating-btn" data-val="mid" aria-pressed="false">
+                <span aria-hidden="true">😐</span>
+                <span class="sr-only">Mixed feelings</span>
+              </button>
+              <button class="rating-btn" data-val="hate" aria-pressed="false">
+                <span aria-hidden="true">👎</span>
+                <span class="sr-only">Not for me</span>
+              </button>
+            </div>
+          </fieldset>
+
+          <fieldset class="seed-book" data-isbn="0446310786">
+            <legend class="seed-legend">
+              <div class="spine" aria-hidden="true" style="background:#3a1a1a;color:#e24b4a">TN</div>
+              <div class="seed-info">
+                <span class="seed-title">The Notebook</span>
+                <span class="seed-meta">Nicholas Sparks · Romance</span>
+              </div>
+            </legend>
+            <div class="rating-btns" role="radiogroup" aria-label="Rate The Notebook by Nicholas Sparks">
+              <button class="rating-btn" data-val="love" aria-pressed="false">
+                <span aria-hidden="true">❤️</span>
+                <span class="sr-only">Loved it</span>
+              </button>
+              <button class="rating-btn" data-val="mid" aria-pressed="false">
+                <span aria-hidden="true">😐</span>
+                <span class="sr-only">Mixed feelings</span>
+              </button>
+              <button class="rating-btn" data-val="hate" aria-pressed="false">
+                <span aria-hidden="true">👎</span>
+                <span class="sr-only">Not for me</span>
+              </button>
+            </div>
+          </fieldset>
+
+          <fieldset class="seed-book" data-isbn="0345391802">
+            <legend class="seed-legend">
+              <div class="spine" aria-hidden="true" style="background:#3a321a;color:#fac775">HH</div>
+              <div class="seed-info">
+                <span class="seed-title">Hitchhiker's Guide to the Galaxy</span>
+                <span class="seed-meta">Douglas Adams · Sci-fi comedy</span>
+              </div>
+            </legend>
+            <div class="rating-btns" role="radiogroup" aria-label="Rate Hitchhiker's Guide to the Galaxy by Douglas Adams">
+              <button class="rating-btn" data-val="love" aria-pressed="false">
+                <span aria-hidden="true">❤️</span>
+                <span class="sr-only">Loved it</span>
+              </button>
+              <button class="rating-btn" data-val="mid" aria-pressed="false">
+                <span aria-hidden="true">😐</span>
+                <span class="sr-only">Mixed feelings</span>
+              </button>
+              <button class="rating-btn" data-val="hate" aria-pressed="false">
+                <span aria-hidden="true">👎</span>
+                <span class="sr-only">Not for me</span>
+              </button>
+            </div>
+          </fieldset>
+
+          <fieldset class="seed-book" data-isbn="0743273567">
+            <legend class="seed-legend">
+              <div class="spine" aria-hidden="true" style="background:#1a2a3a;color:#75b8fa">GG2</div>
+              <div class="seed-info">
+                <span class="seed-title">The Great Gatsby</span>
+                <span class="seed-meta">F. Scott Fitzgerald · Literary fiction</span>
+              </div>
+            </legend>
+            <div class="rating-btns" role="radiogroup" aria-label="Rate The Great Gatsby by F. Scott Fitzgerald">
+              <button class="rating-btn" data-val="love" aria-pressed="false">
+                <span aria-hidden="true">❤️</span>
+                <span class="sr-only">Loved it</span>
+              </button>
+              <button class="rating-btn" data-val="mid" aria-pressed="false">
+                <span aria-hidden="true">😐</span>
+                <span class="sr-only">Mixed feelings</span>
+              </button>
+              <button class="rating-btn" data-val="hate" aria-pressed="false">
+                <span aria-hidden="true">👎</span>
+                <span class="sr-only">Not for me</span>
+              </button>
+            </div>
+          </fieldset>
+
+        </div>
+      </div>
+
+      <div class="step-nav" style="display:flex;justify-content:space-between">
+        <button class="btn btn-outline" onclick="goStep(1)">
+          <span aria-hidden="true">← </span>Back to genres
+        </button>
+        <button
+          class="btn btn-primary"
+          id="onboard-btn"
+          onclick="submitOnboarding()"
+        >
+          Build my profile
+          <span aria-hidden="true"> →</span>
+        </button>
+      </div>
+    </section>
+
+    <section
+      id="step-3"
+      aria-labelledby="step3-heading"
+      aria-label="Step 3 of 3: Search for books"
+      hidden
+    >
+      <div class="card">
+        <h2 id="step3-heading">Find your next book</h2>
+
+        <div class="search-row">
+          <label for="search-input" class="sr-only">
+            Describe the kind of book you're looking for
+          </label>
+          <input
+            type="search"
+            id="search-input"
+            placeholder="e.g. a dark thriller with an unreliable narrator..."
+            aria-describedby="search-hint"
+            autocomplete="off"
+          >
+          <button
+            class="btn btn-primary"
+            id="search-btn"
+            onclick="runSearch()"
+            aria-label="Search for book recommendations"
+          >
+            Search
+          </button>
+        </div>
+        <p id="search-hint" class="field-hint">
+          Describe themes, mood, writing style, or a type of story. Press Enter or click Search.
+        </p>
+
+        <div class="quick-searches" aria-label="Quick search suggestions">
+          <span class="field-hint" aria-hidden="true">Try: </span>
+          <button class="btn btn-outline btn-sm" onclick="quickSearch('epic fantasy with political intrigue')">
+            Epic fantasy
+          </button>
+          <button class="btn btn-outline btn-sm" onclick="quickSearch('literary fiction about grief and loss')">
+            Grief &amp; loss
+          </button>
+          <button class="btn btn-outline btn-sm" onclick="quickSearch('cozy mystery with a female detective')">
+            Cozy mystery
+          </button>
+          <button class="btn btn-outline btn-sm" onclick="quickSearch('science fiction about artificial intelligence')">
+            AI sci-fi
+          </button>
+        </div>
+      </div>
+
+      <div
+        id="results-status"
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+        class="sr-only"
+      ></div>
+
+      <div id="results-area" aria-label="Recommendation results"></div>
+
+    </section>
+
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
